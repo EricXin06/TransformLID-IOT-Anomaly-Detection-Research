@@ -1,0 +1,25 @@
+# Local datasets, outputs, and model artifacts
+data/
+results/
+Output*/
+*.csv
+*.npy
+*.npz
+*.pt
+*.pth
+*.joblib
+*.zip
+*.rar
+# Python environments and caches
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+# Local credentials and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+.DS_Store
+Thumbs.db
