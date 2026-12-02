@@ -1,5 +1,3 @@
-docs/METHODS.md
-
 # TransformLID starter
 One-device N-BaIoT pilot: Isolation Forest, KNN distance, original-feature Euclidean LID, and masked-feature transformer + Euclidean LID.
 
