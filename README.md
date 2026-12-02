@@ -1,6 +1,6 @@
 # TransformLID: Explainable Anomaly Detection for IoT Networks
 
-A student research project comparing Isolation Forest, KNN distance, original-feature LID, and a self-supervised transformer with LID on N-BaIoT traffic.
+A research project comparing Isolation Forest, KNN distance, original-feature LID, and a self-supervised transformer with LID on N-BaIoT traffic.
 
 **Status:** Initial runs completed on Danmini Doorbell and Ecobee Thermostat. KNN performed best in both sampled experiments. TransformLID has not demonstrated an improvement. This is a research prototype, not a production intrusion detector.
 
