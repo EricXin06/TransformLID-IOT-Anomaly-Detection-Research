@@ -96,7 +96,3 @@ python tools/build_figures.py
 | `docs/` | Methods, detailed findings, reproducibility, limitations and references |
 
 Read [methods](docs/METHODS.md), [final developmental results](docs/FINAL_RESULTS.md), [limitations](docs/LIMITATIONS.md), [reproducibility](docs/REPRODUCIBILITY.md), and [references](docs/REFERENCES.md). The name FINAL_RESULTS refers to the frozen development analysis, not a final independent test.
-
-## Contributors and reuse
-
-MIS 760 team project: Eric Xin, Eric Hilder and George Liao. Individual contribution assignments should be confirmed by the team. AI assistance was used in development and documentation; review and disclose according to course requirements. The public source is a research artifact; no software license has been selected in this update. Dataset terms are separate. Raw datasets, private logs, full prediction files and checkpoints are not distributed here.
