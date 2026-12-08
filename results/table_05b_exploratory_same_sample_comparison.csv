@@ -1,0 +1,7 @@
+device,method,attacks_flagged,attacks_total,benign_false_alarms,benign_total,recall_pct,evidence_status
+Danmini,Original KNN,3000,3000,4.000000,500.000000,100.000000,Midterm report only; raw outputs absent
+Danmini,Euclidean embedding LID,996,3000,,,33.200000,Midterm report only; raw outputs absent
+Danmini,Binned inverse-entropy LID,2745,3000,4.000000,500.000000,91.500000,Midterm report only; raw outputs absent
+Ecobee,Original KNN,3000,3000,5.000000,500.000000,100.000000,Midterm report only; raw outputs absent
+Ecobee,Euclidean embedding LID,0,3000,,,0.000000,Midterm report only; raw outputs absent
+Ecobee,Binned inverse-entropy LID,2999,3000,19.000000,500.000000,99.966667,Midterm report only; raw outputs absent

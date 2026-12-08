@@ -1,40 +1,39 @@
-# TransformLID starter
-One-device N-BaIoT pilot: Isolation Forest, KNN distance, original-feature Euclidean LID, and masked-feature transformer + Euclidean LID.
+# Methodology
 
-## Start
-Use Python 3.11 or 3.12. Extract the project ZIP. Install `pip install -r requirements.txt`. Extract the downloaded N-BaIoT ZIP AND the device's nested Mirai/Gafgyt RAR archives (7-Zip works). Keep attack family folders. The device folder should contain benign_traffic.csv and mirai_attacks/*.csv and/or gafgyt_attacks/*.csv.
+## Data and partitions
 
-Edit config.json: set device_dir to ONE device folder and output_dir to a new results directory. All other settings are starting hypotheses, not tuned best parameters.
+The N-BaIoT source files provide 115 packet-stream statistics per record, with labels derived from the benign or attack-family paths. There are ten evaluated Gafgyt/Mirai categories for each device. Device-specific models use benign records only for training, tuning and calibration. The first 48%, next 12%, next 20% and last 20% of the benign file define source-row blocks, with 100 rows excluded on each side of internal boundaries. Row order is not timestamp-verified chronology. Within blocks the sample caps are 3,000, 500, 1,000 and 1,000; each attack file contributes up to 300 test records. Sampling uses seed 760 with partition-specific offsets. Exact feature hashes are deduplicated across partitions in processing order; near-duplicates and temporal dependence may remain.
 
-Run in order:
-```
-python pipeline.py --stage prepare
-python pipeline.py --stage phase1
-python pipeline.py --stage phase2
-python pipeline.py --stage explain
-```
-Start by reviewing inventory.csv and quality_report.csv after prepare. Do not treat outputs from smoke_test.py as research results.
+| Retained records | Danmini | Ecobee |
+| --- | ---: | ---: |
+| Benign train | 2,945 | 3,000 |
+| Benign tuning | 500 | 500 |
+| Benign calibration | 935 | 1,000 |
+| Benign test | 920 | 999 |
+| Attack test | 3,000 | 3,000 |
 
-## Method
-Benign source-row blocks: first 48% training; next 12% transformer tuning; next 20% threshold calibration; final 20% benign test. Configured gaps separate blocks. Sampling within each block is uniform and capped. Attack samples are test-only. Row order is not verified chronological time. Source hashes and sampled source-row IDs are saved. Exact duplicate feature rows are removed globally in partition order; this changes the population and does not eliminate near-duplicate or overlapping-window dependence.
+Constant features are removed using training data only. Median imputation, signed log1p and standardization are fitted on training only. The source inventory, feature list, split manifest and prepared arrays record the experimental inputs. KNN and LID share up to 1,000 reference records sampled from benign training data; k = 20.
 
-Training-only median imputation, signed log1p, and StandardScaler; training-constant features removed. Thus 'original-feature LID' means preprocessed features, not untouched CSV values. KNN and both LID methods use the same sampled benign reference row IDs and k. High LID is assumed anomalous; it is not guaranteed. Thresholds are the configured upper quantile of benign calibration scores. Actual test FPR may differ from the target. Undefined LID raises an error rather than silently fabricating a score.
+## Detectors
 
-Transformer: feature-specific numerical tokens, 32 dimensions, two attention layers, four heads, masked reconstruction on benign training rows. A fixed benign tuning mask selects the best checkpoint. Mean token pooling gives the representation for LID. This is a proposed prototype, not an exact implementation of any cited transformer paper. No supervised transformer classifier is included yet.
+- **Isolation Forest:** 200 trees, negative `score_samples` as anomaly score.
+- **Original-feature KNN:** distance to the kth positive Euclidean neighbor in preprocessed feature space.
+- **Original-feature LID:** `-1 / mean(log(r_i / r_k))` using k positive neighbor distances. Exact duplicate reference vectors and zero distances are removed. Degenerate LID raises an error instead of fabricating a score.
+- **Transformer:** feature-specific numerical tokens of dimension 32; two encoder layers, four attention heads, feed-forward dimension 64, zero dropout. Benign masked reconstruction uses 25% masking, Adam at 0.001, batch 64, 20 epochs and gradient clipping at 1. Best benign tuning loss selects the checkpoint. The mean of unmasked feature-token outputs gives a 32-dimensional row embedding. This is not a temporal model.
+- **TransformLID / embedding LID:** Euclidean LID applied to the learned embeddings of the same reference rows. **Embedding KNN** instead uses the kth positive Euclidean neighbor distance on the same checkpoint.
 
-## Important research distinction
-Gorbett et al. (2022), Local Intrinsic Dimensionality of IoT Networks for Unsupervised Intrusion Detection, uses entropy-weighted Hamming distances. This starter deliberately uses Euclidean distances for BOTH original and learned representations to isolate the representation change. It is an adaptation, not paper reproduction. Add the paper's method as a separately named baseline before claiming replication.
-LID estimator: -1 / mean(log(r_i/r_k)), k positive nearest-neighbor distances.
+## Threshold and evaluation
 
-## Outputs
-metrics.csv: accuracy, precision, recall, F1, AP, ROC-AUC, FPR, confusion counts, prevalence, timing. Per-model predictions contain row provenance and attack category. Attack breakdown gives recall by attack type and benign FPR. prepared.npz and split_manifest.csv freeze comparisons; preprocessor.joblib and model checkpoints support reruns. Use new output directories for changed settings.
+For each method the threshold is the benign calibration 99th percentile (`method="higher"`), with strict `score > threshold` for alerts. Report attack recall, benign FPR, confusion counts, precision, F1, ROC AUC and average precision where saved. Ranking metrics are distinct from operating-point performance. Attack-specific recall and the overlap of model alerts expose different failure patterns. OR and AND combine the two embedding methods' existing decisions; they are not recalibrated at a common ensemble FPR.
 
-explain creates local score sensitivity: replace candidate features with benign medians and recompute the score. Positive reductions suggest sensitivity, not causal importance. Candidates are selected by standardized deviations, so this is not exhaustive. Correlated features and artificial combinations limit interpretation. Jaccard stability uses small artificial perturbations with a fixed candidate set, not a validated explanation-quality metric. Attention weights are not used as explanations.
+## Training-seed experiment
 
-## Team workflow
-GitHub: code/config/README. Drive: data, results, checkpoints. One person owns preprocessing, another baselines, another transformer; everyone reviews evaluation. First run phase1 and understand its output before extending phase2. Measure runtime before considering a cluster. Samples are intentionally small and do not establish deployment performance. Repeat prespecified seeds and use independent captures/devices when available; never tune on test attacks. Record and disclose AI assistance, review and understand the implementation.
+Data seed 760, prepared arrays and reference rows are held fixed. Transformer training seeds 760, 761 and 762 affect parameter initialization, minibatch order, masking, and the seed-specific fixed tuning mask. These are repeated fits on shared data, not independent dataset repetitions. The baseline models are not claimed to have been rerun at all seeds.
 
-## Sources
-Dataset: https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot (Meidan et al., 2018; CC BY 4.0).
-LID: Gorbett, Shirazi & Ray (2022), pp.143–161, Data and Applications Security and Privacy XXXVI.
-Related LID: Ma et al. (2018), https://arxiv.org/abs/1801.02613.
+## Explainability
+
+The original pipeline replaces up to 12 candidate features (largest absolute deviations from the benign transformed median) individually with their benign median, measures score reduction, and evaluates top-three Jaccard overlap under five artificial Gaussian perturbations (standard deviation 0.01 in transformed space). Expanded diagnostics substitute all 115 features individually for two selected Ecobee benign records across three seeds and for one Danmini attack disagreement record at seed 761 under two methods. The two analyses use different stability definitions (perturbation and cross-training-seed agreement). No causal or population-wide interpretation is established.
+
+## Exploratory binned Hamming variant
+
+The prior midterm documents an adaptation of inverse-entropy weighted Hamming distance on binned embeddings and a uniform-weight comparison. It is not an exact reproduction of the cited paper's exact-value Hamming approach. Those original source scripts, bin settings, and outputs are not present in the supplied source/evidence archives; the public tables explicitly identify the midterm report as their source. The included pipeline implements Euclidean scoring only. A normalized score ensemble involving the binned method was proposed, not established as completed.

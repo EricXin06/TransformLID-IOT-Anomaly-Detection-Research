@@ -1,0 +1,7 @@
+source_row,seed_a,seed_b,shared_count,top3_jaccard,shared_features
+11428,760,761,2,0.500000,HH_jit_L0.1_mean; HH_jit_L1_mean
+11428,760,762,1,0.200000,HH_jit_L0.1_mean
+11428,761,762,2,0.500000,HH_jit_L0.1_mean; HH_jit_L5_mean
+11443,760,761,2,0.500000,HH_jit_L0.01_mean; HH_jit_L0.01_variance
+11443,760,762,3,1.000000,HH_jit_L0.01_mean; HH_jit_L0.01_variance; HH_jit_L0.1_variance
+11443,761,762,2,0.500000,HH_jit_L0.01_mean; HH_jit_L0.01_variance

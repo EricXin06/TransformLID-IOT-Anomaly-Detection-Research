@@ -1,6 +1,6 @@
 {
   "device_dir": "data/Danmini_Doorbell",
-  "output_dir": "results/danmini_seed760",
+  "output_dir": "runs/Output_Danmini",
   "seed": 760,
   "gap_rows": 100,
   "max_train": 3000,
@@ -19,7 +19,7 @@
   "d_model": 32,
   "heads": 4,
   "layers": 2,
-  "compute_device": "auto",
+  "compute_device": "cpu",
   "threads": 2,
   "explain_records": 5,
   "explain_candidates": 12

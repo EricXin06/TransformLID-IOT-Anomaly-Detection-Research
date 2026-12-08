@@ -1,0 +1,5 @@
+device,method,attacks_flagged,attacks_scored,benign_false_alarms,benign_scored,attacks_unscored,benign_unscored,evidence_status
+Danmini,Binned inverse-entropy LID,2745,3000,4,500,0,0,Midterm report only; raw outputs absent
+Ecobee,Binned inverse-entropy LID,2999,3000,19,500,0,0,Midterm report only; raw outputs absent
+Danmini,Binned uniform LID,173,457,1,478,2543,22,Midterm report only; raw outputs absent
+Ecobee,Binned uniform LID,0,0,23,469,3000,31,Midterm report only; raw outputs absent
