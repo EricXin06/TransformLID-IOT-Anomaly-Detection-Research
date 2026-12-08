@@ -1,6 +1,6 @@
 # TransformLID | Explainable IoT Anomaly Detection
 
-Graduate cybersecurity research investigating whether self-supervised transformer representations improve Local Intrinsic Dimensionality (LID) anomaly detection, compared with simpler methods on recorded IoT botnet traffic.
+Cybersecurity research investigating whether self-supervised transformer representations improve Local Intrinsic Dimensionality (LID) anomaly detection, compared with simpler methods on recorded IoT botnet traffic.
 
 **Research status:** Development experiments completed for two devices; independent holdout validation remains open. This is an offline research prototype, not a production intrusion detection system.
 
