@@ -1,0 +1,3 @@
+device,benign_train,benign_tune,benign_calibration,benign_test,attack_test,total
+Danmini,2945,500,935,920,3000,8300
+Ecobee,3000,500,1000,999,3000,8499

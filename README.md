@@ -1,121 +1,102 @@
-# TransformLID: Explainable Anomaly Detection for IoT Networks
+# TransformLID | Explainable IoT Anomaly Detection
 
-A research project comparing Isolation Forest, KNN distance, original-feature LID, and a self-supervised transformer with LID on N-BaIoT traffic.
+Graduate cybersecurity research investigating whether self-supervised transformer representations improve Local Intrinsic Dimensionality (LID) anomaly detection, compared with simpler methods on recorded IoT botnet traffic.
 
-**Status:** Initial runs completed on Danmini Doorbell and Ecobee Thermostat. KNN performed best in both sampled experiments. TransformLID has not demonstrated an improvement. This is a research prototype, not a production intrusion detector.
+**Research status:** Development experiments completed for two devices; independent holdout validation remains open. This is an offline research prototype, not a production intrusion detection system.
 
-## 1. Download and extract the dataset
+![Research workflow](figures/figure_01_pipeline.png)
 
-Download [N-BaIoT from UCI](https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot).
-Extract the downloaded ZIP. For each device you work on, also extract its nested RAR files. Keep attack families in separate folders:
+## Key findings
 
-- `data/Danmini_Doorbell/benign_traffic.csv`
-- `data/Danmini_Doorbell/gafgyt_attacks/` containing attack CSV files
-- `data/Danmini_Doorbell/mirai_attacks/` containing attack CSV files
+- **Original-feature KNN was the strongest overall baseline:** all 3,000 sampled attack records were detected on each device, with 3/920 Danmini and 7/999 Ecobee benign false alarms.
+- **Transformer representations alone do not guarantee better detection.** Euclidean embedding LID detected 60.77% of Danmini attacks at seed 760 and none of the Ecobee attacks across three training seeds. Embedding KNN, using the same learned representations, detected all sampled Ecobee attacks across all three seeds.
+- **Training stochasticity matters.** Danmini embedding LID recall ranged from 0.07% to 60.77%; Ecobee embedding KNN false alarms ranged from 6 to 58 out of 999 benign records.
+- **Ensembling exposes trade-offs.** OR combines complementary detections but increases false alarms relative to at least one component in some runs; AND sacrifices recall. Neither consistently improves on original-feature KNN.
+- **Explanations are exploratory.** Median-substitution sensitivity analysis of two Ecobee benign records yielded mean cross-seed top-three Jaccard similarity of 0.533; this does not establish causal feature importance.
 
-Data is downloaded separately and is not included in this repository.
+## Baseline results
 
-## 2. Open the project in VS Code
+Fixed data seed 760; separately calibrated models. Recall and benign false-positive rate (FPR) are percentages of the sampled records.
 
-Open the folder containing `pipeline.py`, then choose **Terminal > New Terminal**. Run every command below from this folder.
+| Method | Danmini recall | Danmini FPR | Ecobee recall | Ecobee FPR |
+| --- | ---: | ---: | ---: | ---: |
+| Isolation Forest | 100.00% | 0.98% | 80.00% | 0.50% |
+| **Original-feature KNN** | **100.00%** | **0.33%** | **100.00%** | **0.70%** |
+| Original-feature LID | 79.87% | 0.22% | 0.00% | 0.20% |
+| Transformer + Euclidean LID | 60.77% | 0.54% | 0.00% | 0.10% |
 
-Python 3.11 or 3.12 is the suggested setup. On Windows, if Python 3.12 is installed:
+![Baseline recall and false-positive rates](figures/figure_02_baseline_performance.png)
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+![Embedding method recall across training seeds](figures/figure_03_training_seed_recall.png)
 
-If the launcher cannot find Python 3.12, install that version first or use an existing compatible Python environment. The commands below call the environment directly, so PowerShell activation is not required.
+A separate exploratory experiment reported in the midterm compared binned inverse-entropy Hamming LID with Euclidean embedding LID on a different sample from the same captures. The binned variant improved recall, but its original implementation and raw outputs are not included in this release. See [results and evidence boundaries](docs/FINAL_RESULTS.md) before interpreting those numbers.
 
-For macOS/Linux:
+## Dataset and evaluation
+
+[N-BaIoT (UCI)](https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot) provides 115 packet-stream statistics per record. We evaluate Danmini Doorbell and Ecobee Thermostat independently, using benign-only training/tuning/calibration and attack records for evaluation. Training-only preprocessing, fixed reference records, and separate benign calibration are used. The nominal false-alarm target is 1%; observed test FPR may differ. All reported results are development results; three training seeds share a fixed partition and do not establish cross-device or deployment generalization.
+
+## Quick start
+
+Use Python 3.11 or 3.12 as a suggested setup; the original run environment is recorded separately. From the repository root:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+```
+
+Activate (`source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in Windows PowerShell), then:
+
+```bash
 python -m pip install -r requirements.txt
+python smoke_test.py
+python tools/verify_results.py
 ```
 
-## 3. Update config.json
+The smoke test uses temporary synthetic data, not N-BaIoT. The result check verifies the published summary arithmetic, not a model refit.
 
-Set `device_dir` to one device folder and `output_dir` to a new results folder. The included configuration uses relative paths:
+Download N-BaIoT separately and extract the device ZIP/nested RAR archives, preserving `gafgyt_attacks/` and `mirai_attacks/`. Expected paths:
 
-```json
-"device_dir": "data/Danmini_Doorbell",
-"output_dir": "results/danmini_seed760"
+```text
+data/Danmini_Doorbell/benign_traffic.csv
+data/Danmini_Doorbell/gafgyt_attacks/*.csv
+data/Danmini_Doorbell/mirai_attacks/*.csv
+data/Ecobee_Thermostat/benign_traffic.csv
 ```
 
-These are entries in the existing JSON object, not the entire configuration. Absolute Windows paths should use forward slashes, for example `C:/datasets/N-BaIoT/Danmini_Doorbell`.
-
-For Ecobee, change the device folder to `data/Ecobee_Thermostat` and use `results/ecobee_seed760` as the output folder. Keep settings unchanged between stages of a run. Use a new output folder for changed configurations.
-
-## 4. Run the analysis
-
-Run each command individually and wait for it to finish successfully.
-
-### Windows PowerShell
-
-```powershell
-.\.venv\Scripts\python.exe pipeline.py --stage prepare
-.\.venv\Scripts\python.exe pipeline.py --stage phase1
-.\.venv\Scripts\python.exe pipeline.py --stage phase2
-.\.venv\Scripts\python.exe pipeline.py --stage explain
-```
-
-### Activated environment on macOS/Linux
+The same attack subfolders are required for Ecobee. Edit the example configs if your data are stored elsewhere. The default `config.json` matches `configs/danmini.json`.
 
 ```bash
-python pipeline.py --stage prepare
-python pipeline.py --stage phase1
-python pipeline.py --stage phase2
-python pipeline.py --stage explain
+python pipeline.py --config configs/danmini.json --stage prepare
+python pipeline.py --config configs/danmini.json --stage phase1
+python pipeline.py --config configs/danmini.json --stage phase2
+python pipeline.py --config configs/danmini.json --stage explain
 ```
 
-- `prepare`: load, sample, split, deduplicate, and preprocess data.
-- `phase1`: train and evaluate Isolation Forest, KNN distance, and original-feature LID.
-- `phase2`: train the benign-only masked-feature transformer and evaluate embedding LID.
-- `explain`: compute local feature sensitivity and preliminary stability checks.
+Repeat with `configs/ecobee.json`. Each config uses a separate local output directory under `runs/`. To vary only the transformer training process while preserving prepared data, follow [reproduction instructions](docs/REPRODUCIBILITY.md). Historical checkpoint replay and fresh training are not equivalent.
 
-## 5. Check the outputs
+To regenerate the six included figures from the curated public CSV tables (no dataset needed):
 
-Outputs go to `output_dir`. Start with `quality_report.csv`, `metrics.csv`, and the attack breakdown CSV files. Other outputs preserve predictions, splits, configuration, calibration scores, checkpoints, and explanations.
-
-If a package such as joblib is missing, rerun the requirements installation using the same Python executable used for the pipeline. Preparation refuses to overwrite an existing experiment; select a fresh output folder instead.
-
-## Current findings and next work
-
-See [preliminary results](docs/PRELIMINARY_RESULTS.md) and [method details](docs/METHODS.md).
-
-Planned, not implemented:
-
-1. Inspect extreme benign LID calibration scores and plot score distributions.
-2. Add KNN distance on transformer embeddings.
-3. Repeat seeds 760, 761, and 762.
-4. Expand explanation checks and evaluate changes on fresh held-out data.
-
-## Optional synthetic check
-
-```powershell
-.\.venv\Scripts\python.exe smoke_test.py
+```bash
+python tools/build_figures.py
 ```
 
-This generates temporary synthetic data and checks all four stages. Its scores are not research results.
+## Repository guide
 
-## Research scope
+| Path | Purpose |
+| --- | --- |
+| `pipeline.py`, `transformer.py` | Core preparation, detection, training and sensitivity analysis |
+| `configs/`, `config.json` | Portable CPU example configurations |
+| `retrain_fixed_split.py` | Copy the seed-760 prepared data and train a new transformer |
+| `check_repro.py` | Checkpoint replay and optional CPU retraining comparison |
+| `compare_embedding_knn_overlap.py` | Historical six-run embedding comparison and overlap analysis |
+| `explain_ecobee_knn.py`, `explain_danmini_disagreement.py` | Selected-record sensitivity investigations |
+| `audit_evaluation_inputs.py` | Source hash and provenance audit |
+| `tools/` | Summary validation and figure generation |
+| `results/` | Curated CSV summaries and recorded environments |
+| `figures/` | PNG and SVG research figures |
+| `docs/` | Methods, detailed findings, reproducibility, limitations and references |
 
-Models train separately on benign traffic for each device. Attack labels are used for evaluation. Thresholds target approximately 1% false alarms on a separate benign calibration partition. Row blocks are not verified chronological periods. Exact deduplication does not remove all correlated observations.
+Read [methods](docs/METHODS.md), [final developmental results](docs/FINAL_RESULTS.md), [limitations](docs/LIMITATIONS.md), [reproducibility](docs/REPRODUCIBILITY.md), and [references](docs/REFERENCES.md). The name FINAL_RESULTS refers to the frozen development analysis, not a final independent test.
 
-The LID implementation uses Euclidean distances after preprocessing. Gorbett et al. use entropy-weighted Hamming distance; this code is an adaptation, not a reproduction of their paper. The transformer uses feature tokens within each row, not temporal sequences. Explanations measure score sensitivity, not causality.
+## Contributors and reuse
 
-## Collaboration
-
-Keep code and documentation on GitHub. Store datasets, full predictions, and checkpoints separately. `.gitignore` excludes these artifacts when using Git; manually uploading files through GitHub still requires selecting only intended files. Your original setup notes are preserved in [Instructions.txt](Instructions.txt).
-
-No software license is selected yet; the team should agree on licensing before inviting reuse. Dataset licensing is separate. Review and disclose AI assistance according to course policy.
-
-## References
-
-- Meidan et al. (2018), N-BaIoT dataset, UCI. https://doi.org/10.24432/C5RC8J
-- Gorbett, Shirazi, and Ray (2022), Local Intrinsic Dimensionality of IoT Networks for Unsupervised Intrusion Detection. https://doi.org/10.1007/978-3-031-10684-2_9
-- Homayouni et al. (2024), Anomaly Detection and Interpretation from Tabular Data Using Transformer Architecture. https://doi.org/10.1109/ICDMW65004.2024.00091
-- Liu, Ting, and Zhou (2008), Isolation Forest. https://doi.org/10.1109/ICDM.2008.17
+MIS 760 team project: Eric Xin, Eric Hilder and George Liao. Individual contribution assignments should be confirmed by the team. AI assistance was used in development and documentation; review and disclose according to course requirements. The public source is a research artifact; no software license has been selected in this update. Dataset terms are separate. Raw datasets, private logs, full prediction files and checkpoints are not distributed here.

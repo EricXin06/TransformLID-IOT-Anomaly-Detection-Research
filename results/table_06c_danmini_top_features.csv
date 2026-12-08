@@ -1,0 +1,7 @@
+source_row_zero_based,method,feature,original_scaled_value,benign_median_scaled,original_score,threshold,score_after,movement_toward_reversal,reversed
+133,KNN,HH_jit_L3_weight,75.422070,-0.166195,4.844387,3.220441,4.668639,0.175748,False
+133,KNN,HH_jit_L0.1_weight,29.633846,-0.656197,4.844387,3.220441,4.699061,0.145326,False
+133,KNN,HH_jit_L5_weight,73.853195,-0.154944,4.844387,3.220441,4.704124,0.140263,False
+133,LID,HH_L0.1_weight,29.633846,-0.656197,3.805494,13.122086,4.403257,0.597762,False
+133,LID,HH_jit_L3_weight,75.422070,-0.166195,3.805494,13.122086,4.106678,0.301183,False
+133,LID,HH_jit_L5_weight,73.853195,-0.154944,3.805494,13.122086,4.017826,0.212332,False

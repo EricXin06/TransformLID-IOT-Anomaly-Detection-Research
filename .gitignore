@@ -1,0 +1,25 @@
+# Local data, model outputs and credentials
+/data/
+/runs/
+/Output*/
+/Final_report_evidence/
+/*.log
+*.npz
+*.npy
+*.pt
+*.pth
+*.joblib
+*.pkl
+*.zip
+*.rar
+*.7z
+*.py[cod]
+__pycache__/
+.venv*/
+venv/
+.env
+.env.*
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+# Curated public CSV summaries are intentionally tracked.

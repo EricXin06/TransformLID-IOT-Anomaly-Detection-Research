@@ -1,0 +1,5 @@
+device,method,mean_recall_pct,min_recall_pct,max_recall_pct,mean_fpr_pct,min_fpr_pct,max_fpr_pct
+Danmini,Embedding KNN,59.500000,46.000000,79.466667,0.507246,0.434783,0.652174
+Danmini,Embedding LID,29.411111,0.066667,60.766667,0.434783,0.217391,0.543478
+Ecobee,Embedding KNN,100.000000,100.000000,100.000000,2.402402,0.600601,5.805806
+Ecobee,Embedding LID,0.000000,0.000000,0.000000,0.166834,0.100100,0.200200
